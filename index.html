@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1020"><meta name="description" content="RUSTIC TRADER multi-asset educational market analysis platform">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
+<title>RUSTIC TRADER | Multi-Asset Market Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#080d17;--panel:#101a2a;--panel2:#0c1421;--line:#27364b;--gold:#e4b85c;--text:#edf3fb;--muted:#9aabc0;--green:#3dcc91;--red:#f0717a;--blue:#79adff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#1b2b42 0,transparent 34%),var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:1180px;margin:auto;padding:18px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:6px 0 17px}.brand{font-weight:950;letter-spacing:2px;font-size:22px}.brand span{color:var(--gold)}.sub{color:var(--muted);font-size:11px;letter-spacing:1.5px;margin-top:4px}
+.pill{border:1px solid #69542f;color:var(--gold);padding:7px 10px;border-radius:30px;font-size:12px;white-space:nowrap}
+.notice{margin:15px 0;background:#2a2114;border:1px solid #70552a;color:#f3d9a4;padding:11px 13px;border-radius:12px;font-size:12px;line-height:1.55}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}.card,.panel{background:linear-gradient(145deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:15px;padding:14px}.metric small{color:var(--muted)}.metric strong{display:block;font-size:21px;margin-top:5px;overflow-wrap:anywhere}
+.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,.8fr);gap:12px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.muted,small{color:var(--muted)}h2{font-size:16px;margin:0 0 12px}.chartbox{height:430px;width:100%}button{border:0;border-radius:9px;padding:10px 13px;font-weight:750;background:linear-gradient(100deg,#d4a447,#f0ce7a);color:#111827;cursor:pointer}button.secondary{background:#1d2b40;color:var(--text);border:1px solid var(--line)}button:disabled{opacity:.5}
+.status{font-size:12px;color:var(--muted)}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);margin-right:6px}.dot.ok{background:var(--green)}.dot.bad{background:var(--red)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stat{background:#0a1320;border:1px solid var(--line);padding:10px;border-radius:10px}.stat label{display:block;font-size:11px;color:var(--muted)}.stat b{display:block;margin-top:4px;font-size:15px}
+.result{padding:11px;background:#0a1320;border:1px solid var(--line);border-radius:10px;margin:8px 0;line-height:1.5}.tag{font-size:11px;border-radius:20px;padding:4px 8px;background:#202d40;color:var(--muted)}.green{color:var(--green)}.red{color:var(--red)}.gold{color:var(--gold)}
+input,textarea{width:100%;background:#08111e;border:1px solid var(--line);color:var(--text);padding:10px;border-radius:9px;font:inherit}textarea{min-height:75px;resize:vertical}label{display:block;color:var(--muted);font-size:12px;margin:9px 0 5px}
+table{width:100%;border-collapse:collapse;font-size:12px}td,th{text-align:left;border-bottom:1px solid var(--line);padding:8px 4px}th{color:var(--muted);font-weight:500}
+.control-grid{display:grid;grid-template-columns:1fr 1.2fr 1fr 1.2fr;gap:10px}.control-grid select{width:100%;background:#08111e;border:1px solid var(--line);color:var(--text);padding:10px;border-radius:9px;font:inherit}.provider-chip{background:#0a1320;border:1px solid var(--line);border-radius:9px;padding:10px;font-size:13px}.footer{font-size:11px;color:var(--muted);line-height:1.6;margin:15px 2px}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}\n.analysis-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:9px}.analysis-cell{background:#08111e;border:1px solid var(--line);padding:9px;border-radius:8px}.analysis-cell small{display:block;font-size:10px}.analysis-cell b{display:block;margin-top:4px;font-size:14px;overflow-wrap:anywhere}.analysis-note{font-size:11px;line-height:1.55;color:var(--muted);margin-top:9px}
+@media(max-width:760px){.control-grid{grid-template-columns:1fr 1fr}.wrap{padding:12px}.grid{grid-template-columns:1fr 1fr}.layout{grid-template-columns:1fr}.chartbox{height:340px}.brand{font-size:19px}.top{align-items:flex-start}.pill{font-size:10px}}
+</style>
+<script src="https://unpkg.com/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js"></script>
+</head>
+<body><main class="wrap">
+<header class="top"><div><div class="brand">RUSTIC <span>TRADER</span></div><div class="sub" id="subtitle">MULTI-ASSET • MULTI-TIMEFRAME • MARKET STUDY LAB</div></div><div class="pill">● EDUCATIONAL / PAPER MODE</div></header>
+<div class="notice"><b>महत्वपूर्ण:</b> यह केवल शैक्षिक market-analysis tool है, buy/sell recommendation या वास्तविक ट्रेडिंग सिस्टम नहीं। One-click analysis केवल शैक्षिक paper-study levels दिखाता है। इस build में Binance public Spot crypto feed जुड़ा है। अन्य asset classes के लिए अलग exchange/broker data adapters अगले चरणों में जोड़े जाएँगे। इसमें API key, trading permission या order execution नहीं है।</div>
+<section class="panel controls" style="margin:12px 0"><div class="control-grid"><div><label for="assetClass">Asset class</label><select id="assetClass"><option value="crypto">Crypto</option><option value="forex">Forex</option><option value="metals">Metals</option><option value="stocks">Stocks</option><option value="indices">Indices</option><option value="commodities">Commodities</option></select></div><div><label id="symbolLabel" for="symbol">Crypto coin / Symbol</label><select id="symbol">
+<option value="BTCUSDT">BTC · Bitcoin (BTCUSDT)</option>
+<option value="ETHUSDT">ETH · Ethereum (ETHUSDT)</option>
+<option value="BNBUSDT">BNB · BNB (BNBUSDT)</option>
+<option value="SOLUSDT">SOL · Solana (SOLUSDT)</option>
+<option value="XRPUSDT">XRP · XRP (XRPUSDT)</option>
+<option value="ADAUSDT">ADA · Cardano (ADAUSDT)</option>
+<option value="DOGEUSDT">DOGE · Dogecoin (DOGEUSDT)</option>
+<option value="TRXUSDT">TRX · TRON (TRXUSDT)</option>
+<option value="LINKUSDT">LINK · Chainlink (LINKUSDT)</option>
+<option value="AVAXUSDT">AVAX · Avalanche (AVAXUSDT)</option>
+<option value="DOTUSDT">DOT · Polkadot (DOTUSDT)</option>
+<option value="LTCUSDT">LTC · Litecoin (LTCUSDT)</option>
+<option value="BCHUSDT">BCH · Bitcoin Cash (BCHUSDT)</option>
+<option value="ETCUSDT">ETC · Ethereum Classic (ETCUSDT)</option>
+<option value="UNIUSDT">UNI · Uniswap (UNIUSDT)</option>
+<option value="NEARUSDT">NEAR · NEAR Protocol (NEARUSDT)</option>
+<option value="APTUSDT">APT · Aptos (APTUSDT)</option>
+<option value="SUIUSDT">SUI · Sui (SUIUSDT)</option>
+<option value="TONUSDT">TON · Toncoin (TONUSDT)</option>
+<option value="SHIBUSDT">SHIB · Shiba Inu (SHIBUSDT)</option>
+<option value="PEPEUSDT">PEPE · Pepe (PEPEUSDT)</option>
+<option value="FILUSDT">FIL · Filecoin (FILUSDT)</option>
+<option value="ARBUSDT">ARB · Arbitrum (ARBUSDT)</option>
+<option value="OPUSDT">OP · Optimism (OPUSDT)</option>
+<option value="INJUSDT">INJ · Injective (INJUSDT)</option>
+<option value="AAVEUSDT">AAVE · Aave (AAVEUSDT)</option>
+<option value="ATOMUSDT">ATOM · Cosmos (ATOMUSDT)</option>
+<option value="XLMUSDT">XLM · Stellar (XLMUSDT)</option>
+<option value="HBARUSDT">HBAR · Hedera (HBARUSDT)</option>
+<option value="CUSTOM">Other Binance symbol…</option>
+</select>
+<input id="customSymbol" placeholder="Custom symbol e.g. ETHBTC" maxlength="24" autocapitalize="characters" spellcheck="false" style="display:none;margin-top:7px"></div><div><label for="timeframe">Timeframe</label><select id="timeframe"><option value="1m">1 minute</option><option value="3m">3 minutes</option><option value="5m">5 minutes</option><option value="15m" selected>15 minutes</option><option value="30m">30 minutes</option><option value="1h">1 hour</option><option value="2h">2 hours</option><option value="4h">4 hours</option><option value="6h">6 hours</option><option value="8h">8 hours</option><option value="12h">12 hours</option><option value="1d">1 day</option><option value="3d">3 days</option><option value="1w">1 week</option><option value="1M">1 month</option></select></div><div><label>Data provider</label><div class="provider-chip" id="provider">Binance Spot · Public API</div></div></div><div class="status" id="adapterInfo" style="margin-top:9px">Dropdown में popular Binance Spot USDT pairs चुनें। अन्य listed pairs के लिए Other Binance symbol चुनकर symbol लिखें।</div></section>
+<section class="grid">
+<div class="card metric"><small id="priceLabel">BTCUSDT Spot</small><strong id="price">—</strong></div>
+<div class="card metric"><small>24h Change</small><strong id="change">—</strong></div>
+<div class="card metric"><small id="candleLabel">15M Candle</small><strong id="candle">—</strong></div>
+<div class="card metric"><small>Data status</small><strong id="feed" style="font-size:14px">Connecting…</strong></div>
+</section>
+<div class="layout">
+<section class="panel"><div class="row"><h2>Market candlestick chart</h2><span class="tag" id="chartTag">BINANCE SPOT · 15m</span></div><div id="chart" class="chartbox"></div><div class="row"><span class="status" id="updated">Waiting for first update…</span><button class="secondary" id="refresh">Refresh data</button></div>
+<div class="result" style="margin-top:12px">
+  <div class="row" style="flex-wrap:wrap"><div><b>One-Click Market Analysis</b><div class="muted" style="font-size:11px;margin-top:3px">Live feed based · Paper-study scenario only</div></div><button id="analyze">ANALYZE MARKET</button></div>
+  <div id="paperAnalysis" class="muted" style="margin-top:10px">Live candles load होने के बाद Analyze Market दबाएँ। कोई स्पष्ट setup न मिलने पर सिस्टम NO VALID SETUP दिखाएगा।</div>
+</div></section>
+<aside class="panel"><h2>Indicator snapshot</h2><div class="stats">
+<div class="stat"><label>EMA 9</label><b id="ema9">—</b></div><div class="stat"><label>EMA 20</label><b id="ema20">—</b></div>
+<div class="stat"><label>EMA 50</label><b id="ema50">—</b></div><div class="stat"><label>EMA 180</label><b id="ema180">—</b></div>
+<div class="stat"><label>RSI 14</label><b id="rsi">—</b></div><div class="stat"><label>MACD Histogram (12,26,9)</label><b id="macd">—</b></div>
+</div><h2 style="margin-top:16px">Educational interpretation</h2><div id="analysis" class="result muted">Market data आने पर यहाँ indicator context दिखेगा।</div><div class="result"><b>महत्वपूर्ण:</b> Indicator अकेले भविष्य नहीं बताते। Candle close, volume, broader timeframe और uncertainty समझें।</div></aside>
+</div>
+<section class="panel" style="margin-top:12px"><div class="row"><h2>Recent candles</h2><span class="tag" id="recentTag">Latest 8 · 15m</span></div><div style="overflow-x:auto"><table><thead><tr><th>Time (UTC)</th><th>Open</th><th>High</th><th>Low</th><th>Close</th><th>Volume</th></tr></thead><tbody id="candles"><tr><td colspan="6" class="muted">Loading…</td></tr></tbody></table></div></section>
+<section class="panel" style="margin-top:12px"><h2>Paper-study journal</h2><label for="noteDate">Date</label><input id="noteDate" type="date"><label for="note">आज का observation / आपने क्या सीखा?</label><textarea id="note" placeholder="उदाहरण: EMA alignment mixed था; मैंने कोई निष्कर्ष नहीं निकाला।"></textarea><div class="actions"><button id="saveNote">Save note on this device</button><button class="secondary" id="showNotes">Show saved notes</button></div><div id="notes" class="muted" style="margin-top:10px"></div></section>
+<div class="footer">Data architecture: provider adapters are separated by asset class. Binance public Spot REST is the only active live feed in this build; the crypto selector includes a curated list of popular USDT pairs and accepts custom Binance symbols; Forex, Metals, Stocks, Indices and Commodities adapters are marked not connected until a supported provider is configured. Data may be delayed by network/polling. Chart library loads from a third-party CDN. Notes are stored locally in this browser. This is educational/paper-study software only: it does not connect to brokerage accounts, place orders, or provide instructions to place trades. One-click analysis uses EMA alignment, RSI, MACD and ATR to illustrate hypothetical chart levels for study only.</div>
+</main>
+<script>
+const API='https://api.binance.com/api/v3';
+// Provider registry: each market family gets its own adapter. Only Binance Spot is active in this build.
+const providers={crypto:{name:'Binance Spot · Public API',active:true,description:'Dropdown में popular Binance Spot USDT pairs चुनें। अन्य listed pairs के लिए Other Binance symbol चुनकर symbol लिखें।'},forex:{name:'Broker adapter · Not connected',active:false,description:'Forex pair selector now includes 20 major/minor pairs (including USD/INR). Live candles remain disabled until a licensed broker/data-provider API adapter is connected.'},metals:{name:'Metals data adapter · Not connected',active:false,description:'Gold/Silver feed adapter is not connected yet. A supported provider is required.'},stocks:{name:'Stock exchange adapter · Not connected',active:false,description:'Stock market feed adapter is not connected yet. Exchange permissions and a market-data provider may be required.'},indices:{name:'Index data adapter · Not connected',active:false,description:'Index feed adapter is not connected yet. A supported provider is required.'},commodities:{name:'Commodity data adapter · Not connected',active:false,description:'Commodity feed adapter is not connected yet. A supported provider is required.'}};
+let chart,candleSeries,emaLines={},rows=[],analysisLines=[];
+const SYMBOLS={
+ crypto:[['BTCUSDT','BTC · Bitcoin'],['ETHUSDT','ETH · Ethereum'],['BNBUSDT','BNB · BNB'],['SOLUSDT','SOL · Solana'],['XRPUSDT','XRP · XRP'],['ADAUSDT','ADA · Cardano'],['DOGEUSDT','DOGE · Dogecoin'],['TRXUSDT','TRX · TRON'],['LINKUSDT','LINK · Chainlink'],['AVAXUSDT','AVAX · Avalanche'],['DOTUSDT','DOT · Polkadot'],['LTCUSDT','LTC · Litecoin'],['BCHUSDT','BCH · Bitcoin Cash'],['ETCUSDT','ETC · Ethereum Classic'],['UNIUSDT','UNI · Uniswap'],['NEARUSDT','NEAR · NEAR Protocol'],['APTUSDT','APT · Aptos'],['SUIUSDT','SUI · Sui'],['TONUSDT','TON · Toncoin'],['SHIBUSDT','SHIB · Shiba Inu'],['PEPEUSDT','PEPE · Pepe'],['FILUSDT','FIL · Filecoin'],['ARBUSDT','ARB · Arbitrum'],['OPUSDT','OP · Optimism'],['INJUSDT','INJ · Injective'],['AAVEUSDT','AAVE · Aave'],['ATOMUSDT','ATOM · Cosmos'],['XLMUSDT','XLM · Stellar'],['HBARUSDT','HBAR · Hedera']],
+ forex:[['EUR/USD','EUR/USD · Euro / US Dollar'],['GBP/USD','GBP/USD · British Pound / US Dollar'],['USD/JPY','USD/JPY · US Dollar / Japanese Yen'],['USD/CHF','USD/CHF · US Dollar / Swiss Franc'],['AUD/USD','AUD/USD · Australian Dollar / US Dollar'],['USD/CAD','USD/CAD · US Dollar / Canadian Dollar'],['NZD/USD','NZD/USD · New Zealand Dollar / US Dollar'],['EUR/GBP','EUR/GBP · Euro / British Pound'],['EUR/JPY','EUR/JPY · Euro / Japanese Yen'],['GBP/JPY','GBP/JPY · British Pound / Japanese Yen'],['EUR/CHF','EUR/CHF · Euro / Swiss Franc'],['EUR/AUD','EUR/AUD · Euro / Australian Dollar'],['GBP/AUD','GBP/AUD · British Pound / Australian Dollar'],['AUD/JPY','AUD/JPY · Australian Dollar / Japanese Yen'],['CAD/JPY','CAD/JPY · Canadian Dollar / Japanese Yen'],['CHF/JPY','CHF/JPY · Swiss Franc / Japanese Yen'],['EUR/NZD','EUR/NZD · Euro / New Zealand Dollar'],['GBP/NZD','GBP/NZD · British Pound / New Zealand Dollar'],['AUD/NZD','AUD/NZD · Australian Dollar / New Zealand Dollar'],['USD/INR','USD/INR · US Dollar / Indian Rupee']],
+ metals:[['XAU/USD','XAU/USD · Gold / US Dollar'],['XAG/USD','XAG/USD · Silver / US Dollar']],
+ stocks:[['AAPL','AAPL · Apple'],['MSFT','MSFT · Microsoft'],['NVDA','NVDA · NVIDIA'],['TSLA','TSLA · Tesla'],['AMZN','AMZN · Amazon'],['GOOGL','GOOGL · Alphabet'],['META','META · Meta'],['NFLX','NFLX · Netflix'],['RELIANCE','RELIANCE · Reliance Industries'],['TCS','TCS · Tata Consultancy Services']],
+ indices:[['NAS100','NAS100 · Nasdaq 100'],['US30','US30 · Dow Jones 30'],['SPX500','SPX500 · S&P 500'],['GER40','GER40 · DAX 40'],['UK100','UK100 · FTSE 100'],['JP225','JP225 · Nikkei 225']],
+ commodities:[['WTI','WTI · WTI Crude Oil'],['BRENT','BRENT · Brent Crude Oil'],['NATGAS','NATGAS · Natural Gas'],['COPPER','COPPER · Copper']]
+};
+const currentSymbol=()=>{const v=document.getElementById('symbol').value;return (v==='CUSTOM'?document.getElementById('customSymbol').value:v).trim().toUpperCase();};
+function populateSymbols(asset,preferred){
+ const select=document.getElementById('symbol'),items=SYMBOLS[asset]||[];
+ select.innerHTML=items.map(([v,label])=>`<option value="${v}">${label}</option>`).join('')+'<option value="CUSTOM">Other symbol…</option>';
+ select.value=items.some(x=>x[0]===preferred)?preferred:(items[0]?.[0]||'CUSTOM');
+ document.getElementById('customSymbol').style.display=select.value==='CUSTOM'?'block':'none';
+ document.getElementById('symbolLabel').textContent=asset==='forex'?'Forex pair / Symbol':asset==='crypto'?'Crypto coin / Symbol':'Instrument / Symbol';
+ document.getElementById('customSymbol').placeholder=asset==='forex'?'Custom pair e.g. EUR/INR':asset==='crypto'?'Custom Binance symbol e.g. ETHBTC':'Custom symbol';
+}
+
+const currentInterval=()=>document.getElementById('timeframe').value;
+const currentAsset=()=>document.getElementById('assetClass').value;
+const intervalLabel=()=>({'1m':'1M','3m':'3M','5m':'5M','15m':'15M','30m':'30M','1h':'1H','2h':'2H','4h':'4H','6h':'6H','8h':'8H','12h':'12H','1d':'1D','3d':'3D','1w':'1W','1M':'1MO'}[currentInterval()]||currentInterval());
+function updateMarketUI(){const a=currentAsset(),p=providers[a],sym=currentSymbol(),tf=intervalLabel();document.getElementById('provider').textContent=p.name;document.getElementById('adapterInfo').textContent=p.description;document.getElementById('priceLabel').textContent=sym+(a==='crypto'?' Spot':'');document.getElementById('candleLabel').textContent=tf+' Candle';document.getElementById('chartTag').textContent=(a==='crypto'?'BINANCE SPOT':'DATA FEED')+' · '+tf;document.getElementById('recentTag').textContent='Latest 8 · '+tf;document.getElementById('subtitle').textContent=sym+' • '+tf+' • MULTI-ASSET MARKET STUDY LAB';}
+
+const fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
+function setStatus(text,kind=''){document.getElementById('feed').textContent=text;document.getElementById('updated').innerHTML='<span class="dot '+kind+'"></span>'+text}
+function initChart(){
+ if(!window.LightweightCharts){document.getElementById('chart').textContent='Chart library load नहीं हुई। Internet connection जाँचें।';return}
+ const el=document.getElementById('chart');
+ chart=LightweightCharts.createChart(el,{width:el.clientWidth,height:el.clientHeight,layout:{background:{color:'#101a2a'},textColor:'#9aabc0'},grid:{vertLines:{color:'#1d2a3b'},horzLines:{color:'#1d2a3b'}},rightPriceScale:{borderColor:'#34445a'},timeScale:{borderColor:'#34445a',timeVisible:true},crosshair:{mode:0}});
+ candleSeries=chart.addCandlestickSeries({upColor:'#3dcc91',downColor:'#f0717a',borderUpColor:'#3dcc91',borderDownColor:'#f0717a',wickUpColor:'#3dcc91',wickDownColor:'#f0717a'});
+ [['EMA 9','#e4b85c'],['EMA 20','#79adff'],['EMA 50','#b38cff'],['EMA 180','#f08d58']].forEach(([name,color])=>emaLines[name]=chart.addLineSeries({color,lineWidth:1,title:name,priceLineVisible:false,lastValueVisible:true}));
+ new ResizeObserver(()=>chart.applyOptions({width:el.clientWidth,height:el.clientHeight})).observe(el);
+}
+function ema(values,period){let k=2/(period+1),out=[],prev=null;values.forEach((v,i)=>{prev=prev===null?v:v*k+prev*(1-k);out.push({time:rows[i].time,value:prev})});return out}
+function rsi(values,period=14){if(values.length<=period)return null;let gains=0,loss=0;for(let i=1;i<=period;i++){let d=values[i]-values[i-1];if(d>0)gains+=d;else loss-=d}let ag=gains/period,al=loss/period;for(let i=period+1;i<values.length;i++){let d=values[i]-values[i-1];ag=(ag*(period-1)+Math.max(d,0))/period;al=(al*(period-1)+Math.max(-d,0))/period}return al===0?100:100-100/(1+ag/al)}
+function atr(data,period=14){
+ if(data.length<=period)return null;
+ const tr=[];
+ for(let i=1;i<data.length;i++){
+  const p=data[i-1].close,c=data[i];
+  tr.push(Math.max(c.high-c.low,Math.abs(c.high-p),Math.abs(c.low-p)));
+ }
+ let v=tr.slice(0,period).reduce((a,b)=>a+b,0)/period;
+ for(let i=period;i<tr.length;i++)v=(v*(period-1)+tr[i])/period;
+ return v;
+}
+function clearAnalysisLines(){
+ if(!candleSeries)return;
+ analysisLines.forEach(line=>{try{candleSeries.removePriceLine(line)}catch(e){}});
+ analysisLines=[];
+}
+function addAnalysisLine(price,title,color){
+ const line=candleSeries.createPriceLine({price,title,color,lineWidth:2,lineStyle:2,axisLabelVisible:true});
+ analysisLines.push(line);
+}
+function runPaperAnalysis(){
+ const box=document.getElementById('paperAnalysis');
+ if(!rows.length){box.textContent='Live market data उपलब्ध नहीं है। पहले feed connect करें।';return;}
+ clearAnalysisLines();
+ const closes=rows.map(x=>x.close),last=rows[rows.length-1];
+ const e9=ema(closes,9).at(-1).value,e20=ema(closes,20).at(-1).value;
+ const e50=ema(closes,50).at(-1).value,e180=ema(closes,180).at(-1).value;
+ const rv=rsi(closes),mc=macd(closes),vol=atr(rows);
+ if(rv===null||!mc||!vol||!Number.isFinite(vol)||vol<=0){
+  box.innerHTML='<b class="gold">INSUFFICIENT DATA</b><div class="analysis-note">इस timeframe पर पर्याप्त candles/indicator history उपलब्ध नहीं है।</div>';return;
+ }
+ const bullish=e9>e20&&e20>e50&&e50>e180&&rv>=50&&rv<68&&mc.hist>0;
+ const bearish=e9<e20&&e20<e50&&e50<e180&&rv>32&&rv<=50&&mc.hist<0;
+ if(!bullish&&!bearish){
+  box.innerHTML='<b class="gold">NO VALID SETUP</b><div class="analysis-note">EMA, RSI और MACD में पर्याप्त सहमति नहीं मिली। कोई simulated entry/SL/target नहीं बनाया गया। अगली candle close के बाद दोबारा जाँचें।</div>';
+  return;
+ }
+ const side=bullish?'Bullish study scenario':'Bearish study scenario';
+ const entry=last.close, risk=vol*1.5;
+ const sl=bullish?entry-risk:entry+risk;
+ const t1=bullish?entry+risk:entry-risk;
+ const t2=bullish?entry+2*risk:entry-2*risk;
+ const t3=bullish?entry+3*risk:entry-3*risk;
+ addAnalysisLine(entry,'PAPER ENTRY REF', '#e4b85c');
+ addAnalysisLine(sl,'PAPER STOP REF', '#f0717a');
+ addAnalysisLine(t1,'TARGET 1 · 1R', '#3dcc91');
+ addAnalysisLine(t2,'TARGET 2 · 2R', '#3dcc91');
+ addAnalysisLine(t3,'TARGET 3 · 3R', '#79adff');
+ const cells=[['Scenario',side],['Entry reference',fmt(entry)],['Stop reference',fmt(sl)],['Target 1 · 1R',fmt(t1)],['Target 2 · 2R',fmt(t2)],['Target 3 · 3R',fmt(t3)]];
+ box.innerHTML='<b class="'+(bullish?'green':'red')+'">'+side.toUpperCase()+'</b><div class="analysis-grid">'+cells.map(([k,v])=>'<div class="analysis-cell"><small>'+k+'</small><b>'+v+'</b></div>').join('')+'</div><div class="analysis-note">Method: EMA 9/20/50/180 alignment + RSI(14) zone + MACD histogram direction. Stop distance uses 1.5 × ATR(14); targets are educational 1R/2R/3R examples. These are hypothetical chart-study levels, not instructions to trade. Levels may change with each refresh and do not account for fees, slippage, gaps or provider delays.</div>';
+ chart.timeScale().fitContent();
+}
+function macd(values){if(values.length<35)return null;const calc=p=>{let k=2/(p+1),v=values[0],a=[];values.forEach((x,i)=>{v=i===0?x:x*k+v*(1-k);a.push(v)});return a};let f=calc(12),s=calc(26),m=f.map((v,i)=>v-s[i]);let k=2/10,signal=m[0];for(let i=1;i<m.length;i++)signal=m[i]*k+signal*(1-k);return {line:m[m.length-1],signal,hist:m[m.length-1]-signal}}
+function lineValue(id,v){document.getElementById(id).textContent=v==null?'—':fmt(v)}
+function render(){
+ if(!rows.length)return;const closes=rows.map(x=>x.close),last=rows.at(-1),e9=ema(closes,9),e20=ema(closes,20),e50=ema(closes,50),e180=ema(closes,180),rv=rsi(closes),mc=macd(closes);
+ candleSeries.setData(rows.map(({time,open,high,low,close})=>({time,open,high,low,close})));
+ [['EMA 9',e9],['EMA 20',e20],['EMA 50',e50],['EMA 180',e180]].forEach(([n,v])=>emaLines[n].setData(v));
+ lineValue('ema9',e9.at(-1)?.value);lineValue('ema20',e20.at(-1)?.value);lineValue('ema50',e50.at(-1)?.value);lineValue('ema180',e180.at(-1)?.value);lineValue('rsi',rv);document.getElementById('macd').textContent=mc?fmt(mc.hist):'Need more candles';
+ document.getElementById('price').textContent=fmt(last.close);
+ const pct=(Number(document.getElementById('change').dataset.pct)||0);document.getElementById('change').textContent=(pct>=0?'+':'')+pct.toFixed(2)+'%';document.getElementById('change').className=pct>=0?'green':'red';
+ document.getElementById('candle').textContent=new Date(last.time*1000).toLocaleTimeString();
+ const aligned=e9.at(-1).value>e20.at(-1).value&&e20.at(-1).value>e50.at(-1).value&&e50.at(-1).value>e180.at(-1).value;
+ const down=e9.at(-1).value<e20.at(-1).value&&e20.at(-1).value<e50.at(-1).value&&e50.at(-1).value<e180.at(-1).value;
+ let msg=aligned?'Entered EMA values show a bullish alignment.':down?'Entered EMA values show a bearish alignment.':'EMA alignment is mixed; no clear directional context.';
+ if(rv!==null)msg+=' RSI(14) is '+rv.toFixed(1)+(rv>=70?' (upper zone).':rv<=30?' (lower zone).':rv>50?' (above 50).':' (below 50).');
+ msg+=' These are descriptive indicators, not entry/exit signals.';
+ document.getElementById('analysis').textContent=msg;
+ document.getElementById('candles').innerHTML=rows.slice(-8).reverse().map(x=>`<tr><td>${new Date(x.time*1000).toISOString().slice(11,16)}</td><td>${fmt(x.open)}</td><td>${fmt(x.high)}</td><td>${fmt(x.low)}</td><td>${fmt(x.close)}</td><td>${fmt(x.volume)}</td></tr>`).join('');
+ chart.timeScale().fitContent();
+}
+async function load(){
+ updateMarketUI();
+ const asset=currentAsset(),symbol=currentSymbol(),interval=currentInterval();
+ if(!providers[asset].active){clearAnalysisLines();document.getElementById('paperAnalysis').textContent='इस asset के लिए अभी live data provider connected नहीं है।';rows=[];setStatus('Provider not connected','bad');document.getElementById('analysis').textContent=providers[asset].description+' This market will become available after its data adapter is configured.';document.getElementById('candles').innerHTML='<tr><td colspan="6" class="muted">No feed connected for this asset class.</td></tr>';document.getElementById('price').textContent='—';document.getElementById('change').textContent='—';document.getElementById('candle').textContent='—';['ema9','ema20','ema50','ema180','rsi','macd'].forEach(id=>lineValue(id,null));if(candleSeries)candleSeries.setData([]);Object.values(emaLines).forEach(x=>x.setData([]));return;}
+ if(!/^[A-Z0-9]{5,24}$/.test(symbol)){setStatus('Invalid symbol','bad');document.getElementById('analysis').textContent='Symbol में केवल A–Z और 0–9 रखें, उदाहरण BTCUSDT.';return;}
+ setStatus('Connecting…');
+ try{
+  const [kl,tk]=await Promise.all([
+   fetch(API+'/klines?symbol='+encodeURIComponent(symbol)+'&interval='+encodeURIComponent(interval)+'&limit=300',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Kline HTTP '+r.status);return r.json()}),
+   fetch(API+'/ticker/24hr?symbol='+encodeURIComponent(symbol),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Ticker HTTP '+r.status);return r.json()})
+  ]);
+  rows=kl.map(k=>({time:Math.floor(k[0]/1000),open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5]}));clearAnalysisLines();document.getElementById('paperAnalysis').textContent='Data updated. नई candles के आधार पर Analyze Market दबाएँ।';
+  document.getElementById('change').dataset.pct=tk.priceChangePercent;
+  render();setStatus('Connected · updated '+new Date().toLocaleTimeString(),'ok');
+ }catch(e){setStatus('Feed unavailable','bad');document.getElementById('analysis').textContent='Market data fetch नहीं हो पाया: '+e.message+'. Internet, Binance regional availability या network restrictions जाँचें। यह demo data नहीं दिखाता।'}
+}
+function saveNote(){let date=document.getElementById('noteDate').value,note=document.getElementById('note').value.trim();if(!date||!note){alert('Date और note भरें।');return}let a=JSON.parse(localStorage.getItem('rtJournal')||'[]');a.unshift({date,note});localStorage.setItem('rtJournal',JSON.stringify(a));document.getElementById('note').value='';showNotes()}
+function showNotes(){let a=JSON.parse(localStorage.getItem('rtJournal')||'[]');document.getElementById('notes').innerHTML=a.length?a.slice(0,10).map(x=>`<div class="result"><b>${x.date}</b><br>${x.note.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}</div>`).join(''):'No saved notes yet.'}
+document.getElementById('refresh').onclick=load;document.getElementById('analyze').onclick=runPaperAnalysis;document.getElementById('saveNote').onclick=saveNote;document.getElementById('showNotes').onclick=showNotes;document.getElementById('assetClass').onchange=()=>{const a=currentAsset();populateSymbols(a,a==='crypto'?'BTCUSDT':a==='forex'?'EUR/USD':a==='metals'?'XAU/USD':a==='stocks'?'AAPL':a==='indices'?'NAS100':'WTI');load()};
+document.getElementById('timeframe').onchange=load;
+document.getElementById('symbol').addEventListener('change',()=>{
+ const custom=document.getElementById('symbol').value==='CUSTOM';
+ document.getElementById('customSymbol').style.display=custom?'block':'none';
+ if(!custom)load();
+});
+document.getElementById('customSymbol').addEventListener('change',load);
+document.getElementById('customSymbol').addEventListener('keydown',e=>{if(e.key==='Enter')load()});
+document.getElementById('noteDate').value=new Date().toISOString().slice(0,10);
+populateSymbols(currentAsset(),'BTCUSDT');initChart();load();setInterval(load,60000);
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
